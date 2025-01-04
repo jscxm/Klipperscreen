@@ -622,6 +622,7 @@ class KlipperScreen(Gtk.Window):
         elif state != functions.DPMS_State.On:
             if not self.screensaver.is_showing():
                 self.screensaver.show()
+        os.system(f"xset -display {self.display_number} dpms force on")
         return True
 
     def wake_screen(self):

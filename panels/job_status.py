@@ -409,6 +409,8 @@ class Panel(ScreenPanel):
             self._screen._ws.klippy.gcode_script("SAVE_CONFIG")
 
     def restart(self, widget):
+        while self.state == 'cancelling':
+            time.sleep(1)
         if self.filename:
             self.disable_button("restart")
             if self.state == "error":
@@ -420,6 +422,7 @@ class Panel(ScreenPanel):
             logging.info(f"Could not restart {self.filename}")
 
     def resume(self, widget):
+        self.disable_button("pause", "resume")
         self._screen._ws.klippy.print_resume()
         self._screen.show_all()
 
@@ -449,7 +452,7 @@ class Panel(ScreenPanel):
             return
         logging.debug("Canceling print")
         self.set_state("cancelling")
-        self.disable_button("pause", "resume", "cancel")
+        self.disable_button("pause", "resume", "cancel", "restart")
         self._screen._ws.klippy.print_cancel()
 
     def close_panel(self, widget=None):
@@ -595,7 +598,7 @@ class Panel(ScreenPanel):
                         f"{self.labels['total_layers'].get_text()}"
                     )
             if 'total_duration' in data["print_stats"]:
-                self.labels["duration"].set_label(self.format_time(data["print_stats"]["total_duration"]))
+                self.labels["duration"].set_label(self.format_time(data["print_stats"]["print_duration"]))
             if self.state in ["printing", "paused"]:
                 self.update_time_left()
 
