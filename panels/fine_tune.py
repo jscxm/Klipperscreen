@@ -138,7 +138,7 @@ class Panel(ScreenPanel):
             self.z_offset -= float(self.z_delta)
         self.labels['zoffset'].set_label(f'  {self.z_offset:.3f}mm')
         self._screen._send_action(widget, "printer.gcode.script",
-                                  {"script": f"SET_GCODE_OFFSET Z_ADJUST={direction}{self.z_delta} MOVE=1"})
+                                  {"script": f"SET_GCODE_OFFSET Y_ADJUST={direction}{self.z_delta} MOVE=1"})
 
     def change_extrusion(self, widget, direction):
         if direction == "+":
