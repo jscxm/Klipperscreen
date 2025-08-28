@@ -39,7 +39,7 @@ class Panel(ScreenPanel):
         self.buttons = {
             'extrude': self._gtk.Button("extrude", _("Extrude"), "color4"),
 #            'load': self._gtk.Button("arrow-down", _("Load"), "color3"),
-#            'unload': self._gtk.Button("arrow-up", _("Unload"), "color2"),
+            'unload': self._gtk.Button("arrow-up", _("Unload"), "color2"),
             'retract': self._gtk.Button("retract", _("Retract"), "color1"),
             'temperature': self._gtk.Button("heat-up", _("Temperature"), "color4"),
             'spoolman': self._gtk.Button("spoolman", "Spoolman", "color3"),
@@ -48,7 +48,7 @@ class Panel(ScreenPanel):
         }
         self.buttons['extrude'].connect("clicked", self.check_min_temp, "extrude", "+")
 #        self.buttons['load'].connect("clicked", self.check_min_temp, "load_unload", "+")
-#        self.buttons['unload'].connect("clicked", self.check_min_temp, "load_unload", "-")
+        self.buttons['unload'].connect("clicked", self.check_min_temp, "load_unload", "-")
         self.buttons['retract'].connect("clicked", self.check_min_temp, "extrude", "-")
         self.buttons['temperature'].connect("clicked", self.menu_item_clicked, {
             "panel": "temperature"
@@ -106,6 +106,7 @@ class Panel(ScreenPanel):
             i += 1
         if i < limit:
             xbox.add(self.buttons['temperature'])
+            xbox.add(self.buttons['unload'])
         if i < (limit - 1) and self._printer.spoolman:
             xbox.add(self.buttons['spoolman'])
 
@@ -272,16 +273,16 @@ class Panel(ScreenPanel):
         self.speed = speed
 
     def check_min_temp(self, widget, method, direction):
-        temp = float(self._printer.get_stat(self.current_extruder, 'temperature'))
-        target = float(self._printer.get_stat(self.current_extruder, 'target'))
-        min_extrude_temp = float(self._printer.config[self.current_extruder].get('min_extrude_temp', 170))
-        if temp < min_extrude_temp:
-            if target > min_extrude_temp:
-                self._screen._send_action(
-                    widget, "printer.gcode.script",
-                    {"script": f"M109 S{target}"}
-                )
         if method == "extrude":
+            temp = float(self._printer.get_stat(self.current_extruder, 'temperature'))
+            target = float(self._printer.get_stat(self.current_extruder, 'target'))
+            min_extrude_temp = float(self._printer.config[self.current_extruder].get('min_extrude_temp', 170))
+            if temp < min_extrude_temp:
+                if target > min_extrude_temp:
+                    self._screen._send_action(
+                        widget, "printer.gcode.script",
+                        {"script": f"M109 S{target}"}
+                    )
             self.extrude(widget, direction)
         elif method == "load_unload":
             self.load_unload(widget, direction)
@@ -298,11 +299,19 @@ class Panel(ScreenPanel):
             self._screen.show_popup_message(_("temperature Not enough"))
 
     def load_unload(self, widget, direction):
-        if direction == "-":
+        if direction == "-":           
             if not self.unload_filament:
                 self._screen.show_popup_message("Macro UNLOAD_FILAMENT not found")
             else:
-                self._screen._send_action(widget, "printer.gcode.script",
+                if self._config.get_main_config().getboolean('confirm_unload', True):
+                    self._screen._confirm_send_action(
+                        widget,
+                        _("For soft filament materials such as TPU, please do not use the return material function.") + "\n\n" + _("(This option can be disabled in the settings.)") + "\n\n" + _("Are you sure you want to unload filament?"),
+                        "printer.gcode.script",
+                        {"script": f"UNLOAD_FILAMENT SPEED={self.speed * 60}"}
+                    )
+                else:
+                    self._screen._send_action(widget, "printer.gcode.script",
                                           {"script": f"UNLOAD_FILAMENT SPEED={self.speed * 60}"})
         if direction == "+":
             if not self.load_filament:

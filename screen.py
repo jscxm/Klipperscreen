@@ -859,6 +859,13 @@ class KlipperScreen(Gtk.Window):
                     "printer.gcode.script",
                     script
                 )
+            elif "UNLOAD_COMPLETE" in data and self.printer.state == "ready":
+                self._confirm_send_action_ok(
+                    None,
+                    _("The filament has been unloaded.") + "\n\n" + _("Please remove the filament."),
+                    "printer.gcode.script",
+                    {"script": ""}
+                )
         self.process_update(action, data)
 
     def process_action(self, action):
@@ -894,6 +901,26 @@ class KlipperScreen(Gtk.Window):
         buttons = [
             {"name": _("Accept"), "response": Gtk.ResponseType.OK, "style": 'dialog-info'},
             {"name": _("Cancel"), "response": Gtk.ResponseType.CANCEL, "style": 'dialog-error'}
+        ]
+
+        try:
+            j2_temp = self.env.from_string(text)
+            text = j2_temp.render()
+        except Exception as e:
+            logging.debug(f"Error parsing jinja for confirm_send_action\n{e}\n\n{traceback.format_exc()}")
+
+        label = Gtk.Label(hexpand=True, vexpand=True, halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER,
+                          wrap=True, wrap_mode=Pango.WrapMode.WORD_CHAR)
+        label.set_markup(text)
+
+        if self.confirm is not None:
+            self.gtk.remove_dialog(self.confirm)
+        self.confirm = self.gtk.Dialog(
+            "KlipperScreen", buttons, label, self._confirm_send_action_response, method, params
+        )
+    def _confirm_send_action_ok(self, widget, text, method, params=None):
+        buttons = [
+            {"name": _("OK"), "response": Gtk.ResponseType.OK, "style": 'dialog-info'}
         ]
 
         try:

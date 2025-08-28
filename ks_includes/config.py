@@ -162,7 +162,7 @@ class KlipperScreenConfig:
                 bools = (
                     'invert_x', 'invert_y', 'invert_z', '24htime', 'only_heaters', 'show_cursor', 'confirm_estop',
                     'autoclose_popups', 'use_dpms', 'use_default_menu', 'side_macro_shortcut', 'use-matchbox-keyboard',
-                    'show_heater_power', "show_scroll_steppers", "auto_open_extrude"
+                    'show_heater_power', "show_scroll_steppers", "auto_open_extrude", "confirm_unload"
                 )
                 strs = (
                     'default_printer', 'timezone', 'language', 'print_sort_dir', 'theme', 'screen_blanking_printing', 'font_size',
@@ -317,6 +317,9 @@ class KlipperScreenConfig:
             {"confirm_estop": {"section": "main", "name": _("Confirm Emergency Stop"), "type": "binary",
                                "tooltip": _("Asks for confirmation before stopping"),
                                "value": "False"}},
+            {"confirm_unload": {"section": "main", "name": _("Confirm Unload"), "type": "binary",
+                               "tooltip": _("Check whether the filament is made of a soft material"),
+                               "value": "True"}},
             {"only_heaters": {"section": "main", "name": _("Hide sensors in Temp."), "type": "binary",
                               "tooltip": _("Show only devices that are able to be set"),
                               "value": "False", "callback": screen.reload_panels}},
