@@ -887,6 +887,27 @@ msgstr "温度过低无法挤出"
 msgid "The system doesn't meet the minimum requirement"
 msgstr "当前系统不满足最低要求"
 
+msgid "The filament has been unloaded."
+msgstr "耗材已经卸载"
+
+msgid "Please remove the filament."
+msgstr "请将耗材取出"
+
+msgid "Confirm Unload"
+msgstr "退料提示"
+
+msgid "Check whether the filament is made of a soft material"
+msgstr "检查灯丝是否柔软材料"
+
+msgid "For soft filament materials such as TPU, please do not use the return material function."
+msgstr "对于像 TPU 这类柔软的耗材，请谨慎使用自动退料功能。"
+
+msgid "Are you sure you want to unload filament?"
+msgstr "你确定要卸下耗材吗？"
+
+msgid "(This option can be disabled in the settings.)"
+msgstr "(该提示可在设置中关闭。)"
+
 msgid "This panel supports up-to 9 screws in a 3x3 Grid"
 msgstr "这个界面支持最多9个调平螺丝以3x3阵列显示"
 
